@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BOOKSPACE — онлайн-библиотека</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV@100..900,0&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #f7f8fc;
+        --paper: #fff;
+        --ink: #202238;
+        --muted: #85899d;
+        --line: #eceef5;
+        --purple: #7057d9;
+        --lav: #f0edff;
+        --shadow: 0 12px 35px #25234b0b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 "Geologica", sans-serif;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+      }
+      .layout {
+        min-height: 100vh;
+      }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 248px;
+        background: #fff;
+        border-right: 1px solid var(--line);
+        padding: 28px 18px;
+        display: flex;
+        flex-direction: column;
+        z-index: 5;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 20px;
+        font-weight: 850;
+        letter-spacing: -0.7px;
+        margin: 0 8px 44px;
+      }
+      .mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: var(--purple);
+        color: white;
+        display: grid;
+        place-items: center;
+        font-size: 21px;
+      }
+      .brand span span {
+        color: var(--purple);
+      }
+      .side-label {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: #a3a6b6;
+        margin: 0 12px 12px;
+      }
+      .nav button {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        width: 100%;
+        padding: 12px 13px;
+        border-radius: 11px;
+        background: transparent;
+        color: #777b90;
+        text-align: left;
+        margin: 3px 0;
+      }
+      .nav button.active,
+      .nav button:hover {
+        background: var(--lav);
+        color: var(--purple);
+        font-weight: 700;
+      }
+      .bottom {
+        margin-top: auto;
+        background: #f6f3ff;
+        border-radius: 16px;
+        padding: 17px;
+        font-size: 13px;
+        color: #74718b;
+      }
+      .bottom b {
+        display: block;
+        color: #39334f;
+        font-size: 14px;
+        margin-bottom: 5px;
+      }
+      .main {
+        margin-left: 248px;
+        padding: 0 42px;
+        max-width: 1600px;
+      }
+      .top {
+        height: 82px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        gap: 20px;
+      }
+      .crumb {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .search {
+        width: min(380px, 45vw);
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 14px;
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .search input {
+        border: 0;
+        outline: 0;
+        width: 100%;
+        background: transparent;
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #e8e2ff;
+        color: var(--purple);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+      }
+      .topright {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .content {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 34px 0 55px;
+      }
+      .hero {
+        background: linear-gradient(112deg, #f0edff, #f8f6ff 55%, #e7e2ff);
+        border-radius: 24px;
+        padding: 44px 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        overflow: hidden;
+        min-height: 300px;
+      }
+      .eyebrow {
+        color: var(--purple);
+        font-size: 10px;
+        font-weight: 850;
+        letter-spacing: 1.5px;
+      }
+      .hero h1 {
+        font-size: clamp(34px, 4vw, 53px);
+        letter-spacing: -2px;
+        line-height: 1.08;
+        margin: 14px 0;
+      }
+      .hero h1 em {
+        font-family: "Great Vibes", cursive;
+        color: var(--purple);
+        font-weight: 500;
+      }
+      .hero p {
+        color: #77758d;
+        max-width: 450px;
+        margin: 0 0 23px;
+      }
+      .primary {
+        background: var(--purple);
+        color: white;
+        padding: 12px 18px;
+        border-radius: 11px;
+        font-weight: 700;
+        box-shadow: 0 7px 17px #7057d933;
+      }
+      .hero-art {
+        width: 260px;
+        height: 230px;
+        position: relative;
+        display: grid;
+        place-items: center;
+        margin-right: 35px;
+      }
+      .orb {
+        position: absolute;
+        width: 220px;
+        height: 220px;
+        border: 1px solid #c9c0f1;
+        border-radius: 50%;
+      }
+      .orb:after {
+        content: "";
+        position: absolute;
+        inset: 20px;
+        border: 1px dashed #c9c0f1;
+        border-radius: 50%;
+      }
+      .hero-book {
+        position: relative;
+        width: 145px;
+        height: 185px;
+        border-radius: 5px 13px 13px 5px;
+        background: linear-gradient(145deg, #8a77e8, #5944bd);
+        box-shadow: 17px 18px 30px #4e3a9c45;
+        color: white;
+        padding: 24px 17px;
+        transform: rotate(7deg);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .hero-book small {
+        font-size: 8px;
+        letter-spacing: 1.4px;
+      }
+      .hero-book strong {
+        font: bold 25px/1.05 "Geologica";
+      }
+      .float {
+        position: absolute;
+        background: white;
+        border-radius: 12px;
+        padding: 9px 13px;
+        box-shadow: var(--shadow);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .float.one {
+        top: 28px;
+        right: -12px;
+      }
+      .float.two {
+        bottom: 24px;
+        left: -18px;
+      }
+      .section {
+        margin-top: 37px;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .section-head h2 {
+        font-size: 21px;
+        letter-spacing: -0.5px;
+        margin: 0;
+      }
+      .link {
+        background: none;
+        color: var(--purple);
+        font-weight: 700;
+      }
+      .bookgrid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 22px;
+      }
+      .book {
+        min-width: 0;
+        position: relative;
+      }
+      .cover {
+        height: 205px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 17px;
+        text-align: center;
+        color: #fff;
+        box-shadow: 0 9px 20px #1f214014;
+        position: relative;
+        overflow: hidden;
+      }
+      .cover:before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border: 1px solid #ffffff55;
+      }
+      .cover b {
+        font: bold 21px/1.12 "Geologica";
+        position: relative;
+        text-shadow: 0 1px 5px #0002;
+      }
+      .cover small {
+        position: absolute;
+        bottom: 18px;
+        font-size: 8px;
+        letter-spacing: 1px;
+      }
+      .save {
+        position: absolute;
+        right: 9px;
+        top: 9px;
+        background: #ffffffdf;
+        color: #6b5baf;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        font-size: 17px;
+      }
+      .book h3 {
+        font-size: 14px;
+        line-height: 1.3;
+        margin: 11px 0 4px;
+      }
+      .book p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        color: #999bad;
+        font-size: 11px;
+        margin-top: 8px;
+      }
+      .pagehead {
+        margin: 10px 0 26px;
+      }
+      .pagehead h1 {
+        font-size: 36px;
+        letter-spacing: -1.3px;
+        margin: 8px 0;
+      }
+      .pagehead p {
+        color: var(--muted);
+        margin: 0;
+      }
+      .genres {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 20px 0 25px;
+      }
+      .genres button {
+        background: white;
+        border: 1px solid var(--line);
+        padding: 8px 13px;
+        border-radius: 20px;
+        color: #74788d;
+        font-size: 12px;
+      }
+      .genres button.active {
+        background: var(--lav);
+        border-color: #d8d0ff;
+        color: var(--purple);
+        font-weight: 700;
+      }
+      .empty {
+        background: white;
+        border: 1px dashed #ddd8f5;
+        border-radius: 16px;
+        padding: 42px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .reader {
+        max-width: 760px;
+        margin: 0 auto;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 45px 55px;
+        box-shadow: var(--shadow);
+      }
+      .reader h1 {
+        font: 36px "Geologica";
+        margin: 12px 0 28px;
+      }
+      .reader p {
+        font: 19px/1.9 "Geologica";
+        color: #4f5060;
+      }
+      .reader-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+      .stats {
+        display: flex;
+        gap: 14px;
+        margin: 22px 0;
+      }
+      .stat {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px 22px;
+        min-width: 145px;
+      }
+      .stat b {
+        font-size: 24px;
+        display: block;
+      }
+      .stat span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .rowbook {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .mini-cover {
+        width: 54px;
+        height: 72px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        color: white;
+        font: 16px "Geologica";
+        text-align: center;
+        padding: 5px;
+      }
+      .rowbook div:nth-child(2) {
+        flex: 1;
+      }
+      .rowbook small {
+        display: block;
+        color: var(--muted);
+      }
+      .outline {
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 9px;
+        padding: 9px 12px;
+        color: var(--purple);
+        font-weight: 700;
+      }
+      .footer {
+        border-top: 1px solid var(--line);
+        padding: 22px 0;
+        color: #a1a3b2;
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .mobilebar {
+        display: none;
+      }
+      @media (max-width: 1100px) {
+        .bookgrid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .main {
+          padding: 0 25px;
+        }
+        .hero-art {
+          margin-right: 0;
+        }
+      }
+      @media (max-width: 760px) {
+        .sidebar {
+          display: none;
+        }
+        .main {
+          margin: 0;
+          padding: 0 17px;
+        }
+        .top {
+          height: 70px;
+        }
+        .crumb {
+          display: none;
+        }
+        .search {
+          width: 100%;
+        }
+        .topright {
+          flex: 1;
+        }
+        .hero {
+          padding: 29px 24px;
+          min-height: 270px;
+        }
+        .hero-art {
+          display: none;
+        }
+        .hero h1 {
+          font-size: 38px;
+        }
+        .bookgrid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 19px;
+        }
+        .cover {
+          height: 220px;
+        }
+        .content {
+          padding-top: 22px;
+        }
+        .reader {
+          padding: 27px 22px;
+        }
+        .reader h1 {
+          font-size: 29px;
+        }
+        .reader p {
+          font-size: 17px;
+        }
+        .footer {
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .mobilebar {
+          display: flex;
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          background: #fff;
+          border-top: 1px solid var(--line);
+          padding: 8px 4px;
+          justify-content: space-around;
+          z-index: 10;
+        }
+        .mobilebar button {
+          background: none;
+          color: #85899d;
+          font-size: 10px;
+          display: grid;
+          justify-items: center;
+          gap: 3px;
+        }
+        .mobilebar button.active {
+          color: var(--purple);
+        }
+        .content {
+          padding-bottom: 85px;
+        }
+      }
+
+      .bs-modal{display:none;position:fixed;inset:0;background:#20223866;z-index:30;align-items:center;justify-content:center;padding:18px}
+      .bs-modal.show{display:flex}.bs-dialog{position:relative;background:#fff;border-radius:20px;padding:34px;width:min(430px,100%);box-shadow:0 20px 70px #17152b33}
+      .bs-dialog h2{margin:8px 0 12px}.bs-close{position:absolute;right:16px;top:12px;background:none;font-size:28px;color:#85899d}
+      .bs-message{color:#b34c5b;font-size:13px;min-height:18px}.bs-field{display:block;color:#777b90;font-size:12px;margin:14px 0}
+      .bs-field input{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);outline-color:var(--purple)}
+      .bs-field.hidden{display:none}.reader button:disabled{opacity:.4;cursor:not-allowed}
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark">▤</div>
+        <div>BOOK<span>SPACE</span></div>
+      </div>
+      <div class="side-label">МЕНЮ</div>
+      <nav class="nav" id="nav">
+        <button data-page="home" class="active">⌂　 Главная</button
+        ><button data-page="catalog">◈　 Каталог</button
+        ><button data-page="library">▤　 Моя библиотека</button>
+      </nav>
+      <div class="side-label" style="margin-top: 28px">ВАША КОЛЛЕКЦИЯ</div>
+      <nav class="nav">
+        <button data-page="saved">♡　 Избранное</button
+        ><button data-page="history">◷　 История чтения</button
+        ><button data-page="profile">◉　 Профиль</button>
+      </nav>
+      <div class="bottom">
+        <b>Читайте без границ</b>Открывайте новые миры и находите вдохновение
+        каждый день.
+      </div>
+    </aside>
+    <main class="main">
+      <header class="top">
+        <div class="crumb">Библиотека　›　<span id="crumb">Главная</span></div>
+        <div class="topright">
+          <label class="search"
+            >⌕ <input id="search" placeholder="Найти книгу или автора…"
+          /></label>
+          <div class="avatar" id="avatar">Г</div>
+        </div>
+      </header>
+      <div class="content" id="app"></div>
+      <footer class="footer">
+        <span>© 2026 BOOKSPACE</span
+        ><span>Пространство, где живут истории.</span
+      </footer>
+    </main>
+    <nav class="mobilebar" id="mobile">
+      <button data-page="home">⌂<span>Главная</span></button
+      ><button data-page="catalog">◈<span>Каталог</span></button
+      ><button data-page="library">▤<span>Библиотека</span></button
+      ><button data-page="saved">♡<span>Избранное</span></button
+      ><button data-page="profile">◉<span>Профиль</span></button>
+    </nav>
+    <script src="./client.js" defer></script>
+  </body>
+</html>
